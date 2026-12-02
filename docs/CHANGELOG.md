@@ -4,9 +4,24 @@ All notable changes to `dpia100.ps1`, `dpia100.bat` and `dpia100.html`. Newest f
 [Keep a Changelog](https://keepachangelog.com/). Releases are numbered from v1.0.0 (tag `vX.Y.Z`,
 zip on the GitHub Releases page); older entries are dated.
 
-## v1.5.0 (unreleased)
+## v1.5.1 (2026-12-02)
 
-Inzetregels (gegevenssoort IZ). Work in progress on branch `feature/inzetregels`.
+Empty CSV templates. This is also the first release with inzetregels: v1.5.0 was not released on its own,
+so its changes are part of this release: see the v1.5.0 section of
+[docs/CHANGELOG.md](https://github.com/japie06/dpia100-converter/blob/main/docs/CHANGELOG.md).
+
+### Added
+- **CSV templates** on the page: step 1 has two buttons, *Rubriekmutaties* and *Inzetregels*, that download
+  an empty CSV with only the column headers (`mutaties.csv`, `inzetregels.csv`; Windows-1252, `;`, CRLF, so
+  Dutch Excel opens them in columns). The same files are in `sjablonen/` in the repo, linked from the README.
+  The headers are the ones the mapping finds for every field. Page only; the script is unchanged.
+
+### Changed
+- The release zip no longer contains CSV files: `voorbeeld.csv` stays in the repo and the README.
+
+## v1.5.0 (not released separately, part of v1.5.1)
+
+Inzetregels (gegevenssoort IZ).
 
 ### Added
 - **Inzetregels CSV** (decision 21), in the script and the page. A CSV without a Rubriek column but with a

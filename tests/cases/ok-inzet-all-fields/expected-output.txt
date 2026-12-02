@@ -1,3 +1,13 @@
 CSV kind          : inzetregels (IZ)
+Column mapping:
+  Pers. Nr        <- 'Pers. Nr'
+  Dienstverband   <- 'Dienstv'
+  OE sleutel      <- 'OE sleutel'
+  Functie         <- 'Functie'
+  Datum vanaf     <- 'Datum vanaf'
+  Datum t/m       <- 'Datum t/m'
+  Uren            <- 'Uren'
+  Soort inzet     <- 'Soort inzet'
+  Productiesoort  <- 'Productiesoort'
 [OK] 2 row(s) checked, no errors found.
 [SUCCESS]

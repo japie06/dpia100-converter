@@ -19,7 +19,10 @@ Deze handleiding heeft drie delen:
 ## Zo werkt het
 
 1. Sla je gegevens in Excel op als CSV (*CSV (gescheiden door lijstscheidingsteken)* of *CSV UTF-8*).
-   Open `voorbeeld.csv` in Excel om te zien hoe het eruit moet zien.
+   Begin je nieuw, download dan een leeg sjabloon met alleen de kolomkoppen: op de pagina bij stap 1
+   (*Rubriekmutaties* of *Inzetregels*), of hier: [mutaties.csv](sjablonen/mutaties.csv) en
+   [inzetregels.csv](sjablonen/inzetregels.csv). Hoe een ingevuld bestand eruitziet, staat onder
+   [Kolommen in de CSV](#kolommen-in-de-csv) en [Inzetregels](#inzetregels).
 2. Open `dpia100.html` in **Microsoft Edge** of **Google Chrome**.  
 Via internet kan ook: <https://japie06.github.io/dpia100-converter/>.
 3. **Stap 1 op de pagina**: sleep je CSV-bestand op de pagina, of klik op het vak om het te kiezen.
@@ -47,7 +50,7 @@ Copilot), want die sturen de inhoud wel door. Uitleg voor IT en privacy:
 
 ## Kolommen in de CSV
 
-Zo ziet `voorbeeld.csv` eruit in Excel:
+Zo ziet een ingevuld bestand eruit in Excel ([voorbeeld.csv](voorbeeld.csv)):
 
 | Rubriek | Pers. Nr | Dienstv | S of V | Mutatiewaarde | Ingangsdatum | Productiesoort |
 |---|---|---|---|---|---|---|
@@ -201,7 +204,8 @@ Het script doet precies hetzelfde als de pagina en maakt hetzelfde bestand. Alle
 [Fouten, waarschuwingen en meldingen](#fouten-waarschuwingen-en-meldingen) geldt ook hier. De teksten in
 het venster zijn Engels.
 
-`dpia100.bat` en `dpia100.ps1` moeten in **dezelfde map** staan.
+`dpia100.bat` en `dpia100.ps1` moeten in **dezelfde map** staan. Een leeg sjabloon voor de CSV staat in
+[sjablonen](sjablonen/) of download je op de pagina; het zit niet in de zip.
 
 1. **Sleep het CSV-bestand op `dpia100.bat`.** Dubbelklikken kan ook: je kiest dan zelf een bestand.
    Gebruik in Excel **niet** *CSV (MS-DOS)* of *CSV (Macintosh)*.

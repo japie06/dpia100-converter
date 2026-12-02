@@ -72,6 +72,16 @@ test.describe('file input and download (works everywhere)', () => {
     await expect(page.locator('#step-check')).toBeHidden();
   });
 
+  test('the template buttons download the header-only CSVs of sjablonen/; hidden once a file is chosen', async ({ page }, testInfo) => {
+    for (const [kind, name] of [['rubriek', 'mutaties.csv'], ['inzet', 'inzetregels.csv']]) {
+      const [download] = await Promise.all([page.waitForEvent('download'), page.locator(`#btn-template-${kind}`).click()]);
+      expect(download.suggestedFilename()).toBe(name);
+      expect(readFileSync(await download.path())).toEqual(bytesOf(path.join(repoRoot, 'sjablonen', name)));
+    }
+    await chooseFile(page, fixture(testInfo, path.join(repoRoot, 'voorbeeld.csv'), 'voorbeeld.csv'));
+    await expect(page.locator('#templates')).toBeHidden();
+  });
+
   test('voorbeeld.csv gives the exact bytes of the Excel tool layout; Onthoud survives a reload', async ({ page }, testInfo) => {
     await chooseFile(page, fixture(testInfo, path.join(repoRoot, 'voorbeeld.csv'), 'voorbeeld.csv'));
     await expect(page.locator('#check-status')).toContainText('3 regels gecontroleerd, geen fouten');

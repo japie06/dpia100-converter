@@ -3,7 +3,9 @@
 // tested by tests/run-tests.ps1 (every case on PS 5.1, PS 7 and Edge) and tests/web/differential.ps1.
 import { test, describe } from 'node:test';
 import assert from 'node:assert/strict';
-import { loadCore, analyzeText, csv, inzetCsv, inzetRow } from './core.mjs';
+import { readFileSync } from 'node:fs';
+import path from 'node:path';
+import { loadCore, analyzeText, csv, inzetCsv, inzetRow, repoRoot, casePath } from './core.mjs';
 
 const core = loadCore();
 const row = (waarde, extra = {}) => [extra.rubriek ?? 'E00101', extra.persNr ?? '123', extra.dv ?? '1', extra.sv ?? 'V', waarde, extra.datum ?? '1-11-2026', extra.prod ?? 'NOR'];
@@ -480,4 +482,27 @@ describe('prompt values and file name', () => {
     assert.equal(core.isValidOutputName('dpia100.txt'), true);
     assert.equal(core.isValidOutputName('mutaties.txt'), false);
   });
+});
+
+describe('empty CSV templates (page only)', () => {
+  const kinds = { rubriek: ['mutaties.csv', 'ok-voorbeeld'], inzet: ['inzetregels.csv', 'ok-inzet-all-fields'] };
+  for (const [kind, [fileName, caseName]] of Object.entries(kinds)) {
+    test(`${kind}: ${fileName} equals sjablonen/${fileName}`, () => {
+      assert.equal(core.templateFileName(kind), fileName);
+      const bytes = Buffer.from(core.templateCsv(kind));
+      assert.deepEqual(bytes, readFileSync(path.join(repoRoot, 'sjablonen', fileName)));
+      assert.ok(!core.isValidOutputName(fileName), 'a template is never taken for an import file');
+    });
+    test(`${kind}: alone it stops as headerOnly; the case ${caseName} uses the same header and maps every field`, () => {
+      const template = Buffer.from(core.templateCsv(kind));
+      assert.equal(core.analyze(new Uint8Array(template), fileName).fatal.code, 'headerOnly');
+      // The parity case (script and page, expected-output.txt lists the mapping) starts with the template.
+      const input = readFileSync(path.join(casePath(caseName), 'input.csv'));
+      assert.deepEqual(input.subarray(0, template.length), template);
+      const r = JSON.parse(JSON.stringify(core.analyze(new Uint8Array(input), 'input.csv')));
+      assert.equal(r.fatal, null);
+      assert.equal(r.kind, kind);
+      assert.deepEqual(r.mapping.filter(m => !m.column).map(m => m.field), []);
+    });
+  }
 });
