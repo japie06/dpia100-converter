@@ -32,7 +32,8 @@ JavaScript port of the script, not a wrapper: a browser cannot run PowerShell. T
 | `tests/web/update-csp.ps1` | Rewrites the CSP hashes in `dpia100.html` after a change to an inline block. |
 | `tests/web/differential.ps1` | Random CSV files through the script and the page; both must agree. |
 | `README.md`, `field-layout.md` | User guide (Dutch) and file format reference, in the root. |
-| `voorbeeld.csv` | Example input (Windows-1252, `;`, CRLF) shipped in the release zip and shown in `README.md`. Byte-identical to `tests/cases/ok-voorbeeld/input.csv`; change both together. |
+| `voorbeeld.csv` | Example input (Windows-1252, `;`, CRLF) shown and linked in `README.md`; not in the release zip. Byte-identical to `tests/cases/ok-voorbeeld/input.csv`; change both together. |
+| `sjablonen/mutaties.csv`, `sjablonen/inzetregels.csv` | Empty templates (header row only, Windows-1252, `;`, CRLF), linked from `README.md`, not in the zip. Byte-identical to what the page's template buttons download (`templateCsv`, checked by `core.test.mjs`); their headers are the first line of `tests/cases/ok-voorbeeld` and `ok-inzet-all-fields`, whose `expected-output.txt` lists the full mapping. |
 | `CLAUDE.md` | These notes, in the root. |
 | `docs/CHANGELOG.md` | Change history, one `## vX.Y.Z (date)` section per release. |
 | `LICENSE` | MIT. |
@@ -154,12 +155,13 @@ Top to bottom:
    `checkPersNr`, `checkDienstv`, `checkProductie` and `checkWaarde`; `objectKey` builds the PS, DV or IZ key. Also `checkProcescode`, `checkCreatiedatum`,
    `checkGebruiker`, `buildLines`, `encodeOutput`, `outputFileName`, `isValidOutputName`,
    `standardRubriek`, `standardRubriekCount` and `STANDARD_RUBRIEKEN_DATE`. Each function names its
-   PowerShell counterpart. The generated standard rubrieken table is at the end of the core.
+   PowerShell counterpart, except `templateFileName` and `templateCsv` (the empty templates, page only). The generated standard rubrieken table is at the end of the core.
    The data rows are parsed by a port of PowerShell's `ImportCsvHelper` (`CsvCommands.cs`), quirks
    included; a lone CR is data, as in 5.1.
 5. `<script id="dpia100-ui">`: Dutch texts per code, rendering, file choice (open dialog with a handle
    for *Opnieuw controleren*, plain file input otherwise), save (save dialog, otherwise Blob download),
-   remembered settings. Shows the count and export date of the standard rubrieken in step 2 and the
+   remembered settings, and the two template buttons in step 1 (a plain Blob download, not `saveBytes`,
+   whose name check would refuse a name without DPIA100). Shows the count and export date of the standard rubrieken in step 2 and the
    footer. Logs `DPIA100 converter <version> gestart` (the smoke test waits for it).
 
 ## Conventions
@@ -367,7 +369,7 @@ Top to bottom:
 - To release: bump `$ScriptVersion` in `dpia100.ps1` and `VERSION` in the core of `dpia100.html` (then
   `update-csp.ps1`), add a `## vX.Y.Z (date)` section to `docs/CHANGELOG.md`, merge to main, then
   `git tag vX.Y.Z` and push the tag. CI runs the tests, checks that the tag matches both versions,
-  publishes a release with the zip (html, ps1, bat, voorbeeld.csv, README, LICENSE) and that changelog
+  publishes a release with the zip (html, ps1, bat, README, LICENSE; no CSV files) and that changelog
   section as notes, and deploys `dpia100.html` to GitHub Pages as `index.html`. Pages must be enabled
   once (Settings > Pages > Source: GitHub Actions). Version scheme: patch = fix, minor = new behaviour,
   major = output format change.

@@ -1,2 +1,10 @@
+Column mapping:
+  Rubriek         <- 'Rubriek'
+  Pers. Nr        <- 'Pers. Nr'
+  Dienstverband   <- 'Dienstv'
+  S of V          <- 'S of V'
+  Mutatiewaarde   <- 'Mutatiewaarde'
+  Ingangsdatum    <- 'Ingangsdatum'
+  Productiesoort  <- 'Productiesoort'
 Comma changed to dot in 1 Waarde value(s)
 row 3 '125,50' -> '125.50'

@@ -259,7 +259,7 @@ param (
 )
 
 # NOTE: Bump together with a new section in docs/CHANGELOG.md and a git tag vX.Y.Z (see CLAUDE.md).
-$ScriptVersion = '1.5.0'
+$ScriptVersion = '1.5.1'
 
 
 # -------------------------------------------------------------------------

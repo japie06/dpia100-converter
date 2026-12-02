@@ -11,7 +11,7 @@
 <html lang="nl" translate="no">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-bChX93y5ojcUvf2U5MU1SXRlIZa3n8CNBVhVchKzRxM=' 'sha256-f7SdH5yPbv87KkbO9/hOMxM/cng0fxqhP90PAzbEiFk='; style-src 'sha256-V22O4laejLQ2OPxcAoI9UKPHbjw2czl6+bDs9TiZzhc='; connect-src 'none'; form-action 'none'; base-uri 'none'; require-trusted-types-for 'script'; trusted-types 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-KcPdNdhlYtfO1A509bq/NBReFkRcZuzRNK0KtU87t3I=' 'sha256-XUTxjpoKTAXC+nhZ+/vhEHJ+M/YJUqnw1V38hMDQuwU='; style-src 'sha256-vm2hio16wFiEPy2RRmZ7GkvjLDkCS6BJQh8f0qTbxKI='; connect-src 'none'; form-action 'none'; base-uri 'none'; require-trusted-types-for 'script'; trusted-types 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="light dark">
@@ -83,7 +83,8 @@ main.wrap { padding-top: 24px; padding-bottom: 32px; display: grid; gap: 20px; }
 .drop.compact { grid-auto-flow: column; justify-content: center; align-items: center; gap: 4px 12px; padding: 14px 16px; }
 .drop.compact svg { width: 26px; height: 26px; }
 .drop.compact .drop-title { font-size: 1rem; }
-.drop.compact + input + .help { display: none; }
+.drop.compact + input + .help, .drop.compact + input + .help + .templates { display: none; }
+.templates { display: flex; align-items: center; gap: 8px 12px; flex-wrap: wrap; margin-top: 12px; color: var(--muted); font-size: .92rem; }
 .drop svg { width: 44px; height: 44px; color: var(--accent); }
 .drop-title { font-size: 1.12rem; font-weight: 600; }
 .drop-sub { color: var(--muted); }
@@ -226,6 +227,11 @@ details.privacy[open] > summary { margin-bottom: 16px; }
     </div>
     <input type="file" id="file-input" accept=".csv,.txt,text/csv,text/plain" hidden>
     <p id="drop-help" class="help">Sla je gegevens in Excel op als <em>CSV (gescheiden door lijstscheidingsteken)</em> of <em>CSV UTF-8</em>. Het bestand wordt alleen in deze browser gelezen. Twee soorten CSV worden herkend aan de kolommen: rubriekmutaties (met een kolom Rubriek) en inzetregels (met OE sleutel, Functie en Datum vanaf).</p>
+    <div id="templates" class="templates">
+      <span>Nog geen CSV? Download een leeg sjabloon met alleen de kolomkoppen:</span>
+      <button type="button" class="btn btn-ghost btn-small" id="btn-template-rubriek">Rubriekmutaties</button>
+      <button type="button" class="btn btn-ghost btn-small" id="btn-template-inzet">Inzetregels</button>
+    </div>
     <div id="file-bar" class="file-bar" hidden>
       <div class="file-meta">
         <span class="file-name" id="file-name"></span>
@@ -309,7 +315,7 @@ const DPIA100 = (() => {
   'use strict';
 
   // NOTE: Keep equal to $ScriptVersion in dpia100.ps1 (checked by tests/run-tests.ps1 and CI).
-  const VERSION = '1.5.0';
+  const VERSION = '1.5.1';
 
   // ---------------------------------------------------------------------------------------------
   // .NET string semantics
@@ -1141,6 +1147,16 @@ const DPIA100 = (() => {
 
   // Beaufort only finds files whose name starts with DPIA100, in any case (decision 12).
   const isValidOutputName = name => /^dpia100/i.test(name);
+
+  // Empty CSV templates: only the header row, in the shape of voorbeeld.csv (Windows-1252, ';', CRLF), so
+  // Dutch Excel opens it in columns. No PS counterpart: page only; the same bytes are in sjablonen/ in the
+  // repo, and a unit test keeps them equal. The headers are names the mapping finds for every field.
+  const TEMPLATES = Object.freeze({
+    rubriek: { fileName: 'mutaties.csv', headers: ['Rubriek', 'Pers. Nr', 'Dienstv', 'S of V', 'Mutatiewaarde', 'Ingangsdatum', 'Productiesoort'] },
+    inzet: { fileName: 'inzetregels.csv', headers: ['Pers. Nr', 'Dienstv', 'OE sleutel', 'Functie', 'Datum vanaf', 'Datum t/m', 'Uren', 'Soort inzet', 'Productiesoort'] }
+  });
+  const templateFileName = kind => TEMPLATES[kind].fileName;
+  const templateCsv = kind => encodeOutput([TEMPLATES[kind].headers.join(';')]);
 
   // ---------------------------------------------------------------------------------------------
   // Standard rubrieken (decision 17)
@@ -5419,7 +5435,7 @@ SETKB  DV S  2 - S- N
 
   return Object.freeze({
     VERSION, analyze, checkProcescode, checkCreatiedatum, checkGebruiker, buildLines, encodeOutput,
-    outputFileName, isValidOutputName, parseDate, unencodableChars, trim, isBlank, standardRubriek,
+    outputFileName, isValidOutputName, templateFileName, templateCsv, parseDate, unencodableChars, trim, isBlank, standardRubriek,
     STANDARD_RUBRIEKEN_DATE, standardRubriekCount: STANDARD.size,
     encodableCodePoints: () => [...ENCODE.keys()].sort((a, b) => a - b)
   });
@@ -6026,6 +6042,10 @@ SETKB  DV S  2 - S- N
   });
   $('btn-recheck').addEventListener('click', recheck);
   $('btn-other').addEventListener('click', pickFile);
+  // An empty template is a plain download, not saveBytes: that one only accepts names starting with DPIA100.
+  for (const kind of ['rubriek', 'inzet']) {
+    $(`btn-template-${kind}`).addEventListener('click', () => downloadBytes(DPIA100.templateCsv(kind), DPIA100.templateFileName(kind)));
+  }
   $('f-remember').addEventListener('change', e => {
     if (!e.target.checked) {
       try { localStorage.removeItem(STORE_KEY); } catch (err) { /* storage unavailable */ }
